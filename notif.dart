@@ -80,7 +80,7 @@ class Notif {
       tz.TZDateTime.from(when, tz.local),
       NotificationDetails(
         android: AndroidNotificationDetails(
-          'dayora_alarm', 'Alarm DAYORA',
+          'dayora_alarm', 'Alarm Whilora',
           importance: Importance.max,
           priority: Priority.high,
           category: AndroidNotificationCategory.alarm,

@@ -3,29 +3,60 @@ import 'data.dart';
 import 'form.dart';
 import 'learn.dart';
 import 'notif.dart';
+import 'pages.dart';
 
-const navy = Color(0xFF14213D), ungu = Color(0xFF6C4AB6), teal = Color(0xFF1A9E96);
-const lilac = Color(0xFFEFE9FB), mint = Color(0xFFE2F5F2), peach = Color(0xFFFFEDE3);
+const navy = Color(0xFF1B1B5E), ungu = Color(0xFF5B45D6), teal = Color(0xFF35B596);
+const orange = Color(0xFFFF8A50), lilac = Color(0xFFEFEDFD), mint = Color(0xFFE2F5F2);
+const grad = LinearGradient(colors: [navy, ungu], begin: Alignment.topLeft, end: Alignment.bottomRight);
 
 String fmt(DateTime d) {
   String p(int n) => n.toString().padLeft(2, '0');
   return '${p(d.day)}/${p(d.month)}/${d.year} ${p(d.hour)}:${p(d.minute)}';
 }
 
+Widget panel(Widget child, {Color color = Colors.white}) => Container(
+    margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18), boxShadow: const [
+      BoxShadow(color: Color(0x145B45D6), blurRadius: 12, offset: Offset(0, 4))
+    ]),
+    child: Material(type: MaterialType.transparency, child: child));
+
+Widget head(String t) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+    child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: navy)));
+
+Widget ring(double v, {double size = 92, Color color = teal}) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(fit: StackFit.expand, alignment: Alignment.center, children: [
+      CircularProgressIndicator(
+          value: v, strokeWidth: size / 10, color: color, backgroundColor: lilac),
+      Center(child: Text('${(v * 100).round()}%',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: size / 5, color: navy))),
+    ]));
+
+Widget header(BuildContext c, String title, [String? sub, String emoji = '']) => Container(
+    padding: EdgeInsets.fromLTRB(20, MediaQuery.of(c).padding.top + 20, 20, 24),
+    decoration: const BoxDecoration(
+        gradient: grad, borderRadius: BorderRadius.vertical(bottom: Radius.circular(28))),
+    child: Row(children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+        if (sub != null) Text(sub, style: const TextStyle(color: Colors.white70)),
+      ])),
+      Text(emoji, style: const TextStyle(fontSize: 48)),
+    ]));
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Notif.init();
   runApp(MaterialApp(
-    title: 'DAYORA',
+    title: 'Whilora',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: ungu, primary: ungu, secondary: teal),
-        scaffoldBackgroundColor: const Color(0xFFF7F6FC),
-        appBarTheme: const AppBarTheme(backgroundColor: navy, foregroundColor: Colors.white),
-        inputDecorationTheme: InputDecorationTheme(
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)))),
+        colorScheme: ColorScheme.fromSeed(seedColor: ungu, primary: ungu),
+        scaffoldBackgroundColor: const Color(0xFFF6F5FE),
+        appBarTheme: const AppBarTheme(backgroundColor: navy, foregroundColor: Colors.white)),
     home: const Shell(),
   ));
 }
@@ -57,19 +88,12 @@ class _ShellState extends State<Shell> {
     load();
   }
 
-  void add(String kind) => edit(Item(
+  void add(String kind, [DateTime? at]) => edit(Item(
       kind: kind,
       category: categories[kind]!.first,
-      at: DateTime.now().add(const Duration(hours: 2))));
+      at: at ?? DateTime.now().add(const Duration(hours: 2))));
 
-  Widget box(Color color, Widget child) => Container(
-      margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
-      child: Material(type: MaterialType.transparency, child: child));
-
-  Widget tile(Item i) => box(
-      Colors.white,
-      ListTile(
+  Widget tile(Item i) => panel(ListTile(
         leading: i.isTask
             ? Checkbox(
                 shape: const CircleBorder(),
@@ -80,164 +104,83 @@ class _ShellState extends State<Shell> {
                   await Notif.schedule(i);
                   load();
                 })
-            : const CircleAvatar(
-                backgroundColor: mint, child: Icon(Icons.event, color: teal)),
-        title: Text(i.title,
-            style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: navy,
-                decoration: i.done ? TextDecoration.lineThrough : null)),
-        subtitle: Text('${i.category} • ${fmt(i.at)}${i.isTask ? '\n${i.statusText}' : ''}',
+            : Container(width: 6, height: 40, color: ungu),
+        title: Text(i.title, style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
+        subtitle: Text(
+            i.isTask
+                ? 'Prioritas ${['Rendah', 'Sedang', 'Tinggi'][i.priority]}\nDeadline: ${fmt(i.at)}'
+                : '${fmt(i.at)}\n${i.location.isEmpty ? i.category : i.location}',
             style: TextStyle(color: i.late ? Colors.red : Colors.black54)),
         onTap: () => edit(i),
       ));
 
-  Widget empty(IconData icon, String text) => box(
-      lilac,
-      Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(children: [
-          Icon(icon, color: ungu, size: 36),
-          const SizedBox(width: 16),
-          Expanded(child: Text(text, style: const TextStyle(color: navy))),
-        ]),
-      ));
-
-  Widget head(String t) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
-      child: Text(t,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: navy)));
-
-  Widget stat(String n, String label, Color color, IconData icon) => Expanded(
+  Widget stat(int n, String label, Color color) => Expanded(
       child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  begin: Alignment.topLeft, end: Alignment.bottomRight,
-                  colors: [Colors.white, color]),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: const [BoxShadow(color: Color(0x1F6C4AB6), blurRadius: 14, offset: Offset(0, 6))]),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
           child: Column(children: [
-            Icon(icon, color: navy),
-            Text(n,
-                style: const TextStyle(
-                    fontSize: 26, fontWeight: FontWeight.w900, color: navy)),
-            Text(label, style: const TextStyle(fontSize: 12, color: navy)),
+            Text('$n', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white)),
+            Text(label, style: const TextStyle(color: Colors.white)),
           ])));
-
-  Widget quick(String label, IconData icon, Color color, String kind) => Expanded(
-      child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                  backgroundColor: color,
-                  padding: const EdgeInsets.symmetric(vertical: 14)),
-              onPressed: () => add(kind),
-              icon: Icon(icon),
-              label: Text(label))));
 
   Widget home() {
     final now = DateTime.now();
-    final greet = now.hour < 11 ? 'Selamat pagi' : now.hour < 15 ? 'Selamat siang'
-        : now.hour < 18 ? 'Selamat sore' : 'Selamat malam';
     final tasks = items.where((i) => i.isTask).toList();
-    final done = tasks.where((i) => i.done).length;
-    final ratio = tasks.isEmpty ? 0.0 : done / tasks.length;
-    final today = items.where((i) => !i.isTask && DateUtils.isSameDay(i.at, now)).toList();
-    final soon = tasks
-        .where((i) => !i.done && !i.late && i.at.difference(now).inDays < 3)
-        .toList();
-    final late = tasks.where((i) => i.late).length;
-    return ListView(padding: const EdgeInsets.only(bottom: 90), children: [
-      Container(
-        padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + 24, 24, 28),
-        decoration: const BoxDecoration(
-            gradient: LinearGradient(colors: [navy, ungu]),
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$greet 👋',
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
-          Text(fmt(now), style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 20),
-          Center(
-              child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: ratio),
-                  duration: const Duration(milliseconds: 900),
-                  builder: (_, v, __) => Stack(alignment: Alignment.center, children: [
-                        SizedBox(
-                            width: 140,
-                            height: 140,
-                            child: CircularProgressIndicator(
-                                value: v,
-                                strokeWidth: 14,
-                                strokeCap: StrokeCap.round,
-                                color: const Color(0xFF5FE0D4),
-                                backgroundColor: Colors.white24)),
-                        Text('${(v * 100).round()}%\nselesai',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800)),
-                      ]))),
-        ]),
-      ),
-      const SizedBox(height: 16),
+    final events = items.where((i) => i.kind == 'jadwal').toList();
+    final active = tasks.where((i) => !i.done).toList();
+    final next = events.where((i) => i.at.isAfter(now)).take(2);
+    return ListView(padding: const EdgeInsets.only(bottom: 20), children: [
+      header(context, 'Halo, Whily! 👋', 'Terus semangat hari ini!', '🧑‍🎓'),
+      panel(ListTile(
+          title: Text(fmt(now), style: const TextStyle(fontWeight: FontWeight.w700)),
+          trailing: const Icon(Icons.calendar_month, color: ungu))),
       Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: Row(children: [
-            stat('${tasks.length - done}', 'Tugas aktif', lilac, Icons.assignment),
-            stat('${today.length}', 'Jadwal hari ini', mint, Icons.today),
-            stat('$late', 'Terlambat', peach, Icons.warning_amber),
+            stat(events.where((i) => DateUtils.isSameDay(i.at, now)).length, 'Agenda', ungu),
+            stat(active.length, 'Tugas Aktif', orange),
+            stat(active.where((i) => !i.late && i.at.difference(now).inDays < 3).length, 'Deadline', teal),
           ])),
-      const SizedBox(height: 12),
-      Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+      head('Kegiatan Berikutnya'),
+      if (next.isEmpty)
+        panel(ListTile(
+            leading: const Icon(Icons.add_circle, color: ungu),
+            title: const Text('Tambah kegiatan'),
+            onTap: () => add('jadwal'))),
+      ...next.map(tile),
+      head('Progress Tugas'),
+      panel(Padding(
+          padding: const EdgeInsets.all(18),
           child: Row(children: [
-            quick('Tugas', Icons.add_task, ungu, 'tugas'),
-            quick('Jadwal', Icons.event_available, teal, 'jadwal'),
-          ])),
-      head('Jadwal hari ini'),
-      if (today.isEmpty) empty(Icons.wb_sunny, 'Belum ada kegiatan hari ini.'),
-      ...today.map(tile),
-      head('Deadline mendekat'),
-      if (soon.isEmpty) empty(Icons.celebration, 'Tidak ada deadline dalam 3 hari.'),
-      ...soon.map(tile),
+            ring(tasks.isEmpty ? 0 : (tasks.length - active.length) / tasks.length),
+            const SizedBox(width: 20),
+            Expanded(child: Text('${tasks.length - active.length} dari ${tasks.length} tugas selesai')),
+          ]))),
     ]);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final list = items.where((i) => i.isTask == (tab == 2)).toList();
-    return Scaffold(
-      appBar: tab == 0 || tab == 3 ? null : AppBar(title: Text(tab == 1 ? 'Jadwal' : 'Tugas')),
-      body: tab == 0
-          ? home()
-          : tab == 3
-          ? const LearnPage()
-          : ListView(padding: const EdgeInsets.only(top: 8, bottom: 90), children: [
-              if (list.isEmpty) empty(Icons.inbox, 'Masih kosong. Tekan + untuk menambah.'),
-              ...list.map(tile),
-            ]),
-      floatingActionButton: tab == 0 || tab == 3
-          ? null
-          : FloatingActionButton(
-              onPressed: () => add(tab == 1 ? 'jadwal' : 'tugas'),
-              child: const Icon(Icons.add)),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        indicatorColor: lilac,
-        selectedIndex: tab,
-        onDestinationSelected: (v) => setState(() => tab = v),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.calendar_month), label: 'Schedule'),
-          NavigationDestination(icon: Icon(Icons.checklist), label: 'Tasks'),
-          NavigationDestination(icon: Icon(Icons.school), label: 'Learning'),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+        body: [
+          home(),
+          SchedulePage(items, tile, (d) => add('jadwal', d)),
+          TaskPage(items, tile, () => add('tugas')),
+          LearnPage(items),
+          ProfilePage(items),
+        ][tab],
+        bottomNavigationBar: NavigationBar(
+          backgroundColor: Colors.white,
+          indicatorColor: lilac,
+          selectedIndex: tab,
+          onDestinationSelected: (v) => setState(() => tab = v),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.calendar_month), label: 'Jadwal'),
+            NavigationDestination(icon: Icon(Icons.check_box), label: 'Tugas'),
+            NavigationDestination(icon: Icon(Icons.menu_book), label: 'Belajar'),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profil'),
+          ],
+        ),
+      );
 }

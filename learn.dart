@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'data.dart';
 import 'main.dart';
+import 'notif.dart';
 
 const kana = {'あ': 'a', 'い': 'i', 'う': 'u', 'え': 'e', 'お': 'o', 'か': 'ka', 'き': 'ki',
   'く': 'ku', 'け': 'ke', 'こ': 'ko', 'さ': 'sa', 'し': 'shi', 'す': 'su', 'せ': 'se', 'そ': 'so'};
@@ -7,8 +9,22 @@ const english = {'schedule': 'jadwal', 'deadline': 'tenggat', 'lecture': 'kuliah
   'assignment': 'tugas', 'meeting': 'rapat', 'library': 'perpustakaan', 'research': 'penelitian',
   'internship': 'magang', 'circuit': 'rangkaian', 'voltage': 'tegangan', 'improve': 'meningkatkan'};
 
+int totalXp(List<Item> items) =>
+    items.where((i) => i.kind == 'quiz').fold(0, (a, i) => a + i.status * 10);
+
 class LearnPage extends StatelessWidget {
-  const LearnPage({super.key});
+  final List<Item> items;
+  const LearnPage(this.items, {super.key});
+
+  Widget progress(String name, Color color) {
+    final q = items.where((i) => i.kind == 'quiz' && i.category == name);
+    final right = q.fold<int>(0, (a, i) => a + i.status);
+    final all = q.fold<int>(0, (a, i) => a + i.priority);
+    final v = all == 0 ? 0.0 : right / all;
+    return panel(ListTile(
+        title: Text('$name  ${(v * 100).round()}% benar'),
+        subtitle: LinearProgressIndicator(value: v, minHeight: 9, color: color)));
+  }
 
   Widget card(BuildContext c, String big, String title, String sub, List<Color> colors,
           Map<String, String> bank) =>
@@ -38,14 +54,19 @@ class LearnPage extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-          child: ListView(padding: const EdgeInsets.all(20), children: [
-        const Text('Ayo belajar! 🚀',
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: navy)),
-        const SizedBox(height: 20),
-        card(context, 'あ', 'Hiragana', 'Tebak cara bacanya', [ungu, Color(0xFFE4668F)], kana),
-        card(context, 'Aa', 'English', 'Kosakata kampus', [teal, Color(0xFF3B82F6)], english),
-      ]));
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.only(bottom: 20), children: [
+        header(context, 'Learn. Practice. Grow.', 'Level ${1 + totalXp(items) ~/ 200} • ${totalXp(items)} XP', '🦉'),
+        const SizedBox(height: 16),
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(children: [
+              card(context, '🇬🇧', 'English', 'English Academy', [ungu, const Color(0xFF3B82F6)], english),
+              card(context, '🇯🇵', 'Japanese', 'Hiragana', [const Color(0xFFE4668F), orange], kana),
+            ])),
+        head('Progress Belajar'),
+        progress('English', ungu),
+        progress('Japanese', teal),
+      ]);
 }
 
 class Quiz extends StatefulWidget {
@@ -73,7 +94,14 @@ class _QuizState extends State<Quiz> {
   void pick(String v) => setState(() {
         picked = v;
         v == answer ? score++ : hearts--;
+        if (over) save();
       });
+
+  Future<void> save() async {
+    await Store.save(Item(
+        kind: 'quiz', category: widget.title, at: DateTime.now(), status: score, priority: n + 1));
+    Notif.changed.value++;
+  }
 
   void next() {
     if (over) {
@@ -123,7 +151,10 @@ class _QuizState extends State<Quiz> {
                     : 'Kurang tepat. ${questions[n]} = $answer',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            if (over) Text('Skor: $score dari ${n + 1}', textAlign: TextAlign.center),
+            if (over)
+              Text('🏆\nHebat! +${score * 10} XP\nSkor: $score dari ${n + 1}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: orange)),
             const SizedBox(height: 12),
             FilledButton(onPressed: next, child: Text(over ? 'Selesai' : 'Lanjut')),
           ],
