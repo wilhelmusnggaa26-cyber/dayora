@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'data.dart';
+import 'extra.dart';
 import 'main.dart';
 import 'notif.dart';
 
@@ -59,6 +60,7 @@ class LearnPage extends StatelessWidget {
         header(context, 'Learn. Practice. Grow.',
             'Level ${1 + totalXp(items) ~/ 200} • ${totalXp(items)} XP', '🦉'),
         const SizedBox(height: 10),
+        explore(context),
         card(context, '🇬🇧', 'English', 'Pilih arti, dengarkan, ucapkan', ungu),
         card(context, '🇯🇵', 'Japanese', 'Hiragana dan kosakata', const Color(0xFFD9577F)),
         card(context, '🗣️', 'Percakapan', 'Tanya jawab dengan suara', teal),

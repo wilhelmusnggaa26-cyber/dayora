@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
+import 'extra.dart';
 import 'form.dart';
 import 'learn.dart';
 import 'notif.dart';
@@ -151,6 +152,8 @@ class _ShellState extends State<Shell> {
             title: const Text('Tambah kegiatan'),
             onTap: () => add('jadwal'))),
       ...next.map(tile),
+      head('Jelajahi'),
+      explore(context),
       head('Progress Tugas'),
       panel(Padding(
           padding: const EdgeInsets.all(18),
