@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'account.dart';
 import 'data.dart';
 import 'extra.dart';
 import 'form.dart';
@@ -8,6 +9,13 @@ import 'notif.dart';
 import 'pages.dart';
 
 const navy = Color(0xFF0F2167), ungu = Color(0xFF2A3EB1), teal = Color(0xFF1FA87A);
+bool dark = false;
+Color get ink => dark ? const Color(0xFFE6E8FF) : navy;
+Color shade(Color c) => !dark ? c
+    : c == Colors.white ? const Color(0xFF1C2240)
+    : c == lilac ? const Color(0xFF2B3158)
+    : c == mint ? const Color(0xFF1D4A3E)
+    : c == const Color(0xFFFFE0E0) ? const Color(0xFF5A2A30) : c;
 const gold = Color(0xFFE8C07D);
 const orange = Color(0xFFFF8A50), lilac = Color(0xFFEFEDFD), mint = Color(0xFFE2F5F2);
 const grad = LinearGradient(
@@ -21,14 +29,14 @@ String fmt(DateTime d) {
 
 Widget panel(Widget child, {Color color = Colors.white}) => Container(
     margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18), boxShadow: const [
+    decoration: BoxDecoration(color: shade(color), borderRadius: BorderRadius.circular(18), boxShadow: const [
       BoxShadow(color: Color(0x145B45D6), blurRadius: 12, offset: Offset(0, 4))
     ]),
     child: Material(type: MaterialType.transparency, child: child));
 
 Widget head(String t) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-    child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: navy)));
+    child: Text(t, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)));
 
 Widget ring(double v, {double size = 92, Color color = teal}) => SizedBox(
     width: size,
@@ -37,7 +45,7 @@ Widget ring(double v, {double size = 92, Color color = teal}) => SizedBox(
       CircularProgressIndicator(
           value: v, strokeWidth: size / 10, color: color, backgroundColor: lilac),
       Center(child: Text('${(v * 100).round()}%',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: size / 5, color: navy))),
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: size / 5, color: ink))),
     ]));
 
 class Swoosh extends CustomPainter {
@@ -102,15 +110,23 @@ Widget header(BuildContext c, String title, [String? sub, String emoji = '']) =>
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Notif.init();
-  runApp(MaterialApp(
-    title: 'Whilora',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: ungu, primary: ungu),
-        scaffoldBackgroundColor: const Color(0xFFF6F5FE),
-        appBarTheme: const AppBarTheme(backgroundColor: navy, foregroundColor: Colors.white)),
-    home: const Shell(),
-  ));
+  await loadAccount();
+  runApp(ValueListenableBuilder<bool>(
+      valueListenable: themeDark,
+      builder: (_, isDark, __) => MaterialApp(
+          title: 'Whilora',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                  seedColor: ungu, brightness: isDark ? Brightness.dark : Brightness.light),
+              scaffoldBackgroundColor: Color(isDark ? 0xFF0E1228 : 0xFFF6F5FE),
+              appBarTheme: const AppBarTheme(backgroundColor: navy, foregroundColor: Colors.white)),
+          builder: (context, child) => ValueListenableBuilder<String?>(
+              valueListenable: session,
+              builder: (_, email, __) => email != null
+                  ? child!
+                  : Navigator(onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => const LoginPage()))),
+          home: const Shell())));
 }
 
 class Shell extends StatefulWidget {
@@ -159,12 +175,12 @@ class _ShellState extends State<Shell> {
                   load();
                 })
             : Container(width: 6, height: 40, color: ungu),
-        title: Text(i.title, style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
+        title: Text(i.title, style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
         subtitle: Text(
             i.isTask
                 ? 'Prioritas ${['Rendah', 'Sedang', 'Tinggi'][i.priority]}\nDeadline: ${fmt(i.at)}'
                 : '${fmt(i.at)}\n${i.location.isEmpty ? i.category : i.location}',
-            style: TextStyle(color: i.late ? Colors.red : Colors.black54)),
+            style: TextStyle(color: i.late ? Colors.red : ink)),
         onTap: () => edit(i),
       ));
 
@@ -173,8 +189,8 @@ class _ShellState extends State<Shell> {
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: color, width: 4))),
           child: Column(children: [
-            Text('$n', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: navy)),
-            Text(label, style: const TextStyle(fontSize: 12, color: navy)),
+            Text('$n', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: ink)),
+            Text(label, style: TextStyle(fontSize: 12, color: ink)),
           ]))));
 
   Widget home() {
@@ -184,10 +200,8 @@ class _ShellState extends State<Shell> {
     final active = tasks.where((i) => !i.done).toList();
     final next = events.where((i) => i.at.isAfter(now)).take(2);
     return ListView(padding: const EdgeInsets.only(bottom: 20), children: [
-      header(context, 'Halo, Whily! 👋', 'Terus semangat hari ini!', '🧑‍🎓'),
-      panel(ListTile(
-          title: Text(fmt(now), style: const TextStyle(fontWeight: FontWeight.w700)),
-          trailing: const Icon(Icons.calendar_month, color: ungu))),
+      header(context, 'Halo, ${userName.split(' ').first}! 👋', '${fmt(now)}\nTerus semangat hari ini!', '🧑‍🎓'),
+      const SizedBox(height: 10),
       Padding(
           padding: const EdgeInsets.symmetric(horizontal: 0),
           child: Row(children: [
@@ -199,11 +213,9 @@ class _ShellState extends State<Shell> {
       if (next.isEmpty)
         panel(ListTile(
             leading: const Icon(Icons.add_circle, color: ungu),
-            title: const Text('Tambah kegiatan'),
+            title: const Text('Belum ada kegiatan. Ketuk untuk menambah.'),
             onTap: () => add('jadwal'))),
       ...next.map(tile),
-      head('Jelajahi'),
-      explore(context),
       head('Progress Tugas'),
       panel(Padding(
           padding: const EdgeInsets.all(18),
@@ -212,11 +224,15 @@ class _ShellState extends State<Shell> {
             const SizedBox(width: 20),
             Expanded(child: Text('${tasks.length - active.length} dari ${tasks.length} tugas selesai')),
           ]))),
+      head('Jelajahi'),
+      explore(context),
     ]);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    Theme.of(context); // bangun ulang saat tema berubah
+    return Scaffold(
         body: [
           home(),
           SchedulePage(items, tile, (d) => add('jadwal', d)),
@@ -225,8 +241,8 @@ class _ShellState extends State<Shell> {
           ProfilePage(items),
         ][tab],
         bottomNavigationBar: NavigationBar(
-          backgroundColor: Colors.white,
-          indicatorColor: lilac,
+          backgroundColor: shade(Colors.white),
+          indicatorColor: shade(lilac),
           selectedIndex: tab,
           onDestinationSelected: (v) => setState(() => tab = v),
           destinations: const [
@@ -238,4 +254,5 @@ class _ShellState extends State<Shell> {
           ],
         ),
       );
+  }
 }

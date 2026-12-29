@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'account.dart';
 import 'data.dart';
 import 'learn.dart';
 import 'main.dart';
@@ -32,7 +33,7 @@ class _ScheduleState extends State<SchedulePage> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
                 shape: BoxShape.circle, color: on ? ungu : has ? lilac : null),
-            child: Text('${d.day}', style: TextStyle(color: on ? Colors.white : navy))));
+            child: Text('${d.day}', style: TextStyle(color: on ? Colors.white : ink))));
   }
 
   @override
@@ -110,11 +111,11 @@ class TaskPage extends StatelessWidget {
     final t = items.where((i) => i.isTask).toList();
     Widget list(Iterable<Item> l) => ListView(children: [
           if (l.isEmpty)
-            panel(const Padding(
-                padding: EdgeInsets.all(36),
+            panel(Padding(
+                padding: const EdgeInsets.all(36),
                 child: Column(children: [
                   Text('🗂️', style: TextStyle(fontSize: 80)),
-                  Text('Kosong', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: navy)),
+                  Text('Kosong', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: ink)),
                   Text('Belum ada tugas pada kategori ini.'),
                 ]))),
           ...l.map(tile),
@@ -134,7 +135,7 @@ class TaskPage extends StatelessWidget {
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
               labelColor: Colors.white,
-              unselectedLabelColor: navy,
+              unselectedLabelColor: ink,
               labelPadding: EdgeInsets.zero,
               tabs: [pill(Icons.check_box, 'Aktif'), pill(Icons.check_circle, 'Selesai'), pill(Icons.schedule, 'Terlambat')])),
           Expanded(child: TabBarView(children: [
@@ -182,7 +183,7 @@ class ProfilePage extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Column(children: [
               Text(icon, style: const TextStyle(fontSize: 26)),
-              Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: navy)),
+              Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: ink)),
               Text(label),
             ]))));
     Widget info(IconData icon, String a, String b) => ListTile(
@@ -191,11 +192,17 @@ class ProfilePage extends StatelessWidget {
         title: Text(a),
         trailing: Text(b, style: const TextStyle(fontWeight: FontWeight.w700)));
     return ListView(padding: const EdgeInsets.only(bottom: 20), children: [
-      header(context, 'Wilhelmus Galus Ngga\'a', 'Mahasiswa Teknik Elektro • 2024', '👤'),
+      header(context, userName, '${user['major'] ?? 'Lengkapi data diri di Pengaturan'}', '👤'),
+      panel(ListTile(
+          leading: const Icon(Icons.settings),
+          title: const Text('Pengaturan'),
+          subtitle: const Text('Akun, tema, data diri'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage())))),
       panel(Column(children: [
-        info(Icons.school, 'Universitas', 'Unika Atma Jaya'),
-        info(Icons.bolt, 'Program Studi', 'Teknik Elektro'),
-        info(Icons.calendar_month, 'Angkatan', '2024'),
+        info(Icons.school, 'Universitas', '${user['campus'] ?? '-'}'),
+        info(Icons.bolt, 'Program Studi', '${user['major'] ?? '-'}'),
+        info(Icons.calendar_month, 'Angkatan', '${user['year'] ?? '-'}'),
       ])),
       head('Statistik Pengguna'),
       Row(children: [

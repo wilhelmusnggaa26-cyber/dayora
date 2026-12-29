@@ -176,7 +176,7 @@ class _LessonState extends State<Lesson> {
         const SizedBox(height: 12),
         if (type != 1 || correct != null)
           Text(prompt, textAlign: TextAlign.center,
-              style: TextStyle(fontSize: talk ? 24 : 46, fontWeight: FontWeight.w900, color: navy)),
+              style: TextStyle(fontSize: talk ? 24 : 46, fontWeight: FontWeight.w900, color: ink)),
         if (talk) Text(key.split('|')[1]),
         IconButton.filledTonal(iconSize: 36, onPressed: () => say(prompt, lang), icon: const Icon(Icons.volume_up)),
         const SizedBox(height: 16),

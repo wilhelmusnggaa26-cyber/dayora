@@ -22,7 +22,7 @@ Widget tileCard(BuildContext c, String icon, String title, bool dark, Widget pag
     Expanded(child: Padding(
         padding: const EdgeInsets.all(6),
         child: Material(
-            color: dark ? navy : Colors.white,
+            color: dark ? navy : shade(Colors.white),
             elevation: 3,
             shadowColor: const Color(0x552A3EB1),
             borderRadius: BorderRadius.circular(22),
@@ -33,7 +33,7 @@ Widget tileCard(BuildContext c, String icon, String title, bool dark, Widget pag
                     height: 130,
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(icon, style: const TextStyle(fontSize: 46)),
-                      Text('$title  ›', style: TextStyle(color: dark ? Colors.white : navy, fontWeight: FontWeight.w800)),
+                      Text('$title  ›', style: TextStyle(color: dark ? Colors.white : ink, fontWeight: FontWeight.w800)),
                     ]))))));
 
 Widget explore(BuildContext c) => Padding(
@@ -66,7 +66,7 @@ class Levels extends StatelessWidget {
         for (final (k, e) in data.entries.indexed)
           panel(ListTile(
               leading: CircleAvatar(backgroundColor: navy, foregroundColor: Colors.white, child: Text('${k + 1}')),
-              title: Text(e.key, style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
+              title: Text(e.key, style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
               subtitle: Text('${e.value.length} soal dengan pembahasan'),
               trailing: const Icon(Icons.arrow_forward_ios, color: ungu),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Drill(e.key, e.value))))),
@@ -106,7 +106,7 @@ class _DrillState extends State<Drill> {
       appBar: AppBar(title: Text(widget.title)),
       body: ListView(padding: const EdgeInsets.all(8), children: [
         LinearProgressIndicator(value: (n + 1) / soal.length, minHeight: 10),
-        panel(Padding(padding: const EdgeInsets.all(22), child: Text(q[0], style: const TextStyle(fontSize: 19, height: 1.5, color: navy)))),
+        panel(Padding(padding: const EdgeInsets.all(22), child: Text(q[0], style: TextStyle(fontSize: 19, height: 1.5, color: ink)))),
         for (final o in options)
           panel(ListTile(title: Text(o), onTap: () => pick(o)),
               color: picked == null ? Colors.white : o == q[1] ? mint : o == picked ? const Color(0xFFFFE0E0) : Colors.white),
@@ -146,7 +146,7 @@ class Library extends StatelessWidget {
       leading: Text(icon, style: const TextStyle(fontSize: 32)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
       onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => Scaffold(
-          backgroundColor: const Color(0xFFFBF6EC),
+          backgroundColor: Theme.of(c).scaffoldBackgroundColor,
           appBar: AppBar(title: Text(title), actions: [
             IconButton(icon: const Icon(Icons.headphones), onPressed: () => Navigator.push(c, MaterialPageRoute(builder: (_) => const Music())))
           ]),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'data.dart';
 import 'main.dart';
+import 'motor.dart';
 import 'notif.dart';
 
 const langs = {
@@ -134,6 +135,11 @@ class CircuitLab extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Lab Rangkaian')),
       body: ListView(children: [
+        panel(ListTile(
+            leading: const Icon(Icons.electric_bolt, color: ungu, size: 34),
+            title: const Text('Simulator Motor 3 Fasa', style: TextStyle(fontWeight: FontWeight.w900)),
+            subtitle: const Text('DOL dan star-delta, di dalam aplikasi'),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MotorLab())))),
         for (final (name, info, url) in const [
           ('Wokwi', 'Rangkai dan coding Arduino Uno, Mega, ESP32, servo, stepper, sensor', 'https://wokwi.com'),
           ('Tinkercad Circuits', 'Rangkai komponen dengan tampilan visual', 'https://www.tinkercad.com/circuits'),
