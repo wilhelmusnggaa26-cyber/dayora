@@ -84,7 +84,9 @@ class _ShellState extends State<Shell> {
   }
 
   Future<void> edit(Item i) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => ItemForm(i)));
+    final saved = await Navigator.push<bool>(
+        context, MaterialPageRoute(builder: (_) => ItemForm(i)));
+    if (saved == true) setState(() => tab = 0);
     load();
   }
 

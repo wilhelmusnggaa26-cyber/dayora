@@ -52,8 +52,15 @@ class _ItemFormState extends State<ItemForm> {
       }
     }
     await Store.save(i);
-    await Notif.schedule(i);
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context, true);
+    try {
+      await Notif.schedule(i);
+      messenger.showSnackBar(const SnackBar(content: Text('Tersimpan ✅')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Tersimpan, tetapi alarm gagal: $e')));
+    }
   }
 
   @override
@@ -85,7 +92,7 @@ class _ItemFormState extends State<ItemForm> {
                 }),
             if (!i.isTask) ...[
               ListTile(
-                  title: const Text('Selesai'),
+                  title: const Text('Waktu selesai'),
                   subtitle: Text(fmt(i.end ?? i.at.add(const Duration(hours: 1)))),
                   onTap: () async {
                     final d = await pick(i.end ?? i.at);
