@@ -13,7 +13,11 @@ const _talk = ['What is your name?|Siapa namamu?|name,i am,i\'m', 'Where do you 
   'What is your major?|Apa jurusanmu?|engineering,major,study', 'How are you today?|Apa kabarmu?|fine,good,great,tired,ok',
   'What did you eat for breakfast?|Sarapan apa?|ate,had,rice,bread,egg,nothing', 'What time do you wake up?|Bangun jam berapa?|wake,at,o\'clock',
   'What do you like to do?|Suka melakukan apa?|like,love,enjoy', 'Why do you learn English?|Mengapa belajar Inggris?|because,to,want',
-  'Where do you live?|Tinggal di mana?|live,in', 'What will you do tomorrow?|Besok mau apa?|will,going'];
+  'Where do you live?|Tinggal di mana?|live,in', 'What will you do tomorrow?|Besok mau apa?|will,going',
+  'Who is your best friend?|Siapa sahabatmu?|friend,is,name', 'What is your favourite food?|Makanan favorit?|favorite,favourite,like,is',
+  'What did you do yesterday?|Kemarin apa?|went,did,studied,was,had', 'Can you describe your campus?|Ceritakan kampusmu.|campus,is,has,there',
+  'What is your dream job?|Pekerjaan impian?|want,dream,engineer,be', 'How do you go to campus?|Ke kampus naik apa?|by,walk,go,ride',
+  'What do you do on weekends?|Akhir pekan apa?|usually,i,play,study,rest', 'Which gadget do you use the most?|Gawai apa?|phone,laptop,use'];
 
 Map<String, String> _bank(String s) =>
     {for (final p in s.split(',')) p.split('=')[0]: p.split('=')[1]};
@@ -49,7 +53,10 @@ class LearnPage extends StatelessWidget {
               : _bank(title == 'English' ? _en : _ja).keys.toList();
           keys.shuffle();
           keys.sort((a, b) => seen.lastIndexOf(a).compareTo(seen.lastIndexOf(b)));
-          final pick = keys.take(title == 'Percakapan' ? 6 : 20).toList()..shuffle();
+          // Percakapan selalu dibuka dengan tiga pertanyaan perkenalan.
+          final pick = title == 'Percakapan'
+              ? [..._talk.take(3), ...keys.where((k) => !_talk.take(3).contains(k)).take(5)]
+              : (keys.take(20).toList()..shuffle());
           Navigator.push(c, MaterialPageRoute(builder: (_) => Lesson(title, pick)));
         },
       ),
@@ -147,13 +154,18 @@ class _LessonState extends State<Lesson> {
         const Text('📘', style: TextStyle(fontSize: 70)),
         Text(
             talk
-                ? 'Dengarkan pertanyaan, lalu jawab dengan kalimat Inggris. Contoh: "My name is Whily." Gunakan "I ..." untuk dirimu dan "because ..." untuk memberi alasan.'
+                ? 'Hai, saya Wilhelmus. Sebelum ke tahap pembelajaran, alangkah baiknya kita kenalan terlebih dahulu. Dengarkan pertanyaan saya, lalu jawab dengan kalimat Inggris. Contoh: "My name is Whily." Gunakan "I ..." untuk dirimu dan "because ..." untuk memberi alasan.'
                 : widget.course == 'English'
                     ? 'Kamu akan memilih arti kata, mendengarkan, dan mengucapkannya. Dengarkan dulu, tirukan, lalu ingat artinya. Contoh: "I have a meeting" = saya ada rapat.'
                     : 'Hiragana adalah huruf dasar Jepang. Tiap huruf mewakili satu bunyi: あ a, い i, う u, え e, お o. Vokal dibaca seperti dalam bahasa Indonesia.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 17, height: 1.5)),
         const SizedBox(height: 24),
+        if (talk)
+          TextButton.icon(
+              onPressed: () => say('Hai, saya Wilhelmus. Sebelum ke tahap pembelajaran, alangkah baiknya kita kenalan terlebih dahulu.', 'id-ID'),
+              icon: const Icon(Icons.volume_up),
+              label: const Text('Dengarkan Wilhelmus')),
         FilledButton(onPressed: next, child: const Text('Mulai Latihan')),
       ]);
 

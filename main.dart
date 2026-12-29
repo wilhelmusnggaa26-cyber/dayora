@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'data.dart';
 import 'extra.dart';
@@ -9,7 +10,9 @@ import 'pages.dart';
 const navy = Color(0xFF0F2167), ungu = Color(0xFF2A3EB1), teal = Color(0xFF1FA87A);
 const gold = Color(0xFFE8C07D);
 const orange = Color(0xFFFF8A50), lilac = Color(0xFFEFEDFD), mint = Color(0xFFE2F5F2);
-const grad = LinearGradient(colors: [navy, ungu], begin: Alignment.topLeft, end: Alignment.bottomRight);
+const grad = LinearGradient(
+    colors: [Color(0xFF070F33), navy, Color(0xFF5B3FC4)],
+    begin: Alignment.topLeft, end: Alignment.bottomRight);
 
 String fmt(DateTime d) {
   String p(int n) => n.toString().padLeft(2, '0');
@@ -45,6 +48,33 @@ class Swoosh extends CustomPainter {
       ..cubicTo(s.width * .4, s.height * .75, s.width * .7, s.height * y, s.width, s.height * (y - .25))
       ..lineTo(s.width, s.height)
       ..close();
+    // volumetric light: berkas cahaya lembut
+    final ray = Paint()
+      ..color = const Color(0x22FFFFFF)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
+    for (var k = 0; k < 3; k++) {
+      final x = s.width * (.55 + k * .17);
+      c.drawPath(Path()
+        ..moveTo(x, 0)
+        ..lineTo(x + 24, 0)
+        ..lineTo(x - s.width * .28, s.height)
+        ..lineTo(x - s.width * .4, s.height)
+        ..close(), ray);
+    }
+    // instancing prosedural + bloom: titik cahaya berulang dari satu pola
+    final rnd = Random(7);
+    for (var k = 0; k < 28; k++) {
+      final p = Offset(rnd.nextDouble() * s.width, rnd.nextDouble() * s.height * .75);
+      final r = 1 + rnd.nextDouble() * 2.5;
+      c.drawCircle(p, r * 3, Paint()
+        ..color = const Color(0x66FFD58A)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+      c.drawCircle(p, r * .7, Paint()..color = Colors.white);
+    }
+    // kilau emas dan pantulannya
+    c.drawPath(wave(.78), Paint()
+      ..color = gold
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
     c.drawPath(wave(.8), Paint()..color = gold);
     c.drawPath(wave(.9), Paint()..color = const Color(0x55FFFFFF));
   }

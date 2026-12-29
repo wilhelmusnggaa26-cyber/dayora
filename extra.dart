@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'code.dart';
 import 'data.dart';
 import 'main.dart';
 import 'notif.dart';
@@ -41,6 +42,10 @@ Widget explore(BuildContext c) => Padding(
       Row(children: [
         tileCard(c, '🎓', 'Grammar Level', true, const Levels('Grammar Level', grammar)),
         tileCard(c, '📖', 'Soal Cerita', false, const Levels('Soal Cerita', stories)),
+      ]),
+      Row(children: [
+        tileCard(c, '💻', 'Coding', false, const CodeLab()),
+        tileCard(c, '🔌', 'Lab Rangkaian', false, const CircuitLab()),
       ]),
       Row(children: [
         tileCard(c, '📚', 'Komik & Novel', false, const Library()),
