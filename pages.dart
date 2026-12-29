@@ -110,14 +110,33 @@ class TaskPage extends StatelessWidget {
     final t = items.where((i) => i.isTask).toList();
     Widget list(Iterable<Item> l) => ListView(children: [
           if (l.isEmpty)
-            const Padding(padding: EdgeInsets.all(40), child: Center(child: Text('🎉 Kosong'))),
+            panel(const Padding(
+                padding: EdgeInsets.all(36),
+                child: Column(children: [
+                  Text('🗂️', style: TextStyle(fontSize: 80)),
+                  Text('Kosong', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: navy)),
+                  Text('Belum ada tugas pada kategori ini.'),
+                ]))),
           ...l.map(tile),
         ]);
+    Widget pill(IconData icon, String text) => Tab(
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Icon(icon, size: 18),
+      const SizedBox(width: 5),
+      Text(text),
+    ]));
     return DefaultTabController(
         length: 3,
         child: Column(children: [
-          header(context, 'Tugas Saya', null, '✅'),
-          const TabBar(tabs: [Tab(text: 'Aktif'), Tab(text: 'Selesai'), Tab(text: 'Terlambat')]),
+          header(context, 'Tugas Saya', null, '📋'),
+          panel(TabBar(
+              indicator: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(18)),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: Colors.white,
+              unselectedLabelColor: navy,
+              labelPadding: EdgeInsets.zero,
+              tabs: [pill(Icons.check_box, 'Aktif'), pill(Icons.check_circle, 'Selesai'), pill(Icons.schedule, 'Terlambat')])),
           Expanded(child: TabBarView(children: [
             list(t.where((i) => !i.done && !i.late)),
             list(t.where((i) => i.done)),
@@ -126,7 +145,10 @@ class TaskPage extends StatelessWidget {
           Padding(
               padding: const EdgeInsets.all(12),
               child: FilledButton.icon(
-                  onPressed: add, icon: const Icon(Icons.add), label: const Text('Tambah Tugas'))),
+                  style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16)),
+                  onPressed: add,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Tambah Tugas'))),
         ]));
   }
 }
@@ -149,15 +171,41 @@ class ProfilePage extends StatelessWidget {
             .fold<int>(0, (a, i) => a + i.status * 10)
     ];
     final top = xp.fold<int>(10, (a, b) => b > a ? b : a);
+    bool studied(int ago) => items.any((i) =>
+        i.kind == 'quiz' && DateUtils.isSameDay(i.at, DateTime(now.year, now.month, now.day - ago)));
+    var streak = 0;
+    for (var d = studied(0) ? 0 : 1; studied(d); d++) {
+      streak++;
+    }
+    Widget box(String icon, String value, String label) => Expanded(
+        child: panel(Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(children: [
+              Text(icon, style: const TextStyle(fontSize: 26)),
+              Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: navy)),
+              Text(label),
+            ]))));
+    Widget info(IconData icon, String a, String b) => ListTile(
+        dense: true,
+        leading: Icon(icon, color: navy),
+        title: Text(a),
+        trailing: Text(b, style: const TextStyle(fontWeight: FontWeight.w700)));
     return ListView(padding: const EdgeInsets.only(bottom: 20), children: [
-      header(context, 'Statistik Saya', 'Whily • ${totalXp(items)} XP', '🏆'),
-      panel(Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-            Text('${items.where((i) => i.kind == 'jadwal').length}\nKegiatan', textAlign: TextAlign.center),
-            Text('$done\nTugas Selesai', textAlign: TextAlign.center),
-            ring(tasks.isEmpty ? 0 : done / tasks.length, size: 70),
-          ]))),
+      header(context, 'Wilhelmus Galus Ngga\'a', 'Mahasiswa Teknik Elektro • 2024', '👤'),
+      panel(Column(children: [
+        info(Icons.school, 'Universitas', 'Unika Atma Jaya'),
+        info(Icons.bolt, 'Program Studi', 'Teknik Elektro'),
+        info(Icons.calendar_month, 'Angkatan', '2024'),
+      ])),
+      head('Statistik Pengguna'),
+      Row(children: [
+        box('📘', '${items.where((i) => i.kind == 'jadwal').length}', 'Kegiatan'),
+        box('✅', '$done', 'Tugas Selesai'),
+      ]),
+      Row(children: [
+        box('⭐', '${totalXp(items)} XP', 'Total XP'),
+        box('🔥', '$streak Hari', 'Streak'),
+      ]),
       head('XP 7 Hari Terakhir'),
       panel(Padding(
           padding: const EdgeInsets.all(16),

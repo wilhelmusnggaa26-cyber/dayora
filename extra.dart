@@ -17,29 +17,34 @@ const stories = {
   'Cerita: The Broken Lamp': ["Dimas checked the lamp. The bulb was fine, but one wire was loose. After he fixed it, the light came on.\n\nWhat was the problem?|A loose wire|A broken bulb|No electricity|The bulb was fine, jadi masalahnya kabel longgar."],
 };
 
-Widget tileCard(BuildContext c, String icon, String title, List<Color> colors, Widget page) =>
+Widget tileCard(BuildContext c, String icon, String title, bool dark, Widget page) =>
     Expanded(child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: InkWell(
-            onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => page)),
-            child: Ink(
-                height: 115,
-                decoration: BoxDecoration(gradient: LinearGradient(colors: colors), borderRadius: BorderRadius.circular(22)),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(icon, style: const TextStyle(fontSize: 36)),
-                  Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-                ])))));
+        padding: const EdgeInsets.all(6),
+        child: Material(
+            color: dark ? navy : Colors.white,
+            elevation: 3,
+            shadowColor: const Color(0x552A3EB1),
+            borderRadius: BorderRadius.circular(22),
+            child: InkWell(
+                borderRadius: BorderRadius.circular(22),
+                onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => page)),
+                child: SizedBox(
+                    height: 130,
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text(icon, style: const TextStyle(fontSize: 46)),
+                      Text('$title  ›', style: TextStyle(color: dark ? Colors.white : navy, fontWeight: FontWeight.w800)),
+                    ]))))));
 
 Widget explore(BuildContext c) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 11),
     child: Column(children: [
       Row(children: [
-        tileCard(c, '🎓', 'Grammar Level', [navy, ungu], const Levels('Grammar Level', grammar)),
-        tileCard(c, '📖', 'Soal Cerita', [teal, const Color(0xFF1E7F9C)], const Levels('Soal Cerita', stories)),
+        tileCard(c, '🎓', 'Grammar Level', true, const Levels('Grammar Level', grammar)),
+        tileCard(c, '📖', 'Soal Cerita', false, const Levels('Soal Cerita', stories)),
       ]),
       Row(children: [
-        tileCard(c, '📚', 'Komik & Novel', [const Color(0xFFD9577F), orange], const Library()),
-        tileCard(c, '🎧', 'Musik', [const Color(0xFF232526), const Color(0xFF5B45D6)], const Music()),
+        tileCard(c, '📚', 'Komik & Novel', false, const Library()),
+        tileCard(c, '🎧', 'Musik', false, const Music()),
       ]),
     ]));
 
@@ -51,8 +56,11 @@ class Levels extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: Text(title)),
       body: ListView(children: [
-        for (final e in data.entries)
+        header(context, title, 'Pilih dari yang mudah sampai yang sulit', '🎓'),
+        head('Daftar Materi'),
+        for (final (k, e) in data.entries.indexed)
           panel(ListTile(
+              leading: CircleAvatar(backgroundColor: navy, foregroundColor: Colors.white, child: Text('${k + 1}')),
               title: Text(e.key, style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
               subtitle: Text('${e.value.length} soal dengan pembahasan'),
               trailing: const Icon(Icons.arrow_forward_ios, color: ungu),
@@ -143,6 +151,16 @@ class Library extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Perpustakaan')),
       body: ListView(children: [
+        head('Baca di Situs Resmi'),
+        for (final (name, url) in const [
+          ('WEBTOON Indonesia', 'https://www.webtoons.com/id/'),
+          ('Komik Pendidikan', 'https://komik.pendidikan.id/online/'),
+        ])
+          panel(ListTile(
+              leading: const Icon(Icons.menu_book, color: ungu, size: 32),
+              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication))),
         head('Komik'),
         book(context, '💡', 'Lab yang Gelap', [
           for (final p in comic)
@@ -164,7 +182,8 @@ class Music extends StatelessWidget {
   const Music({super.key});
   Future<void> play(String q) async {
     if (q.trim().isEmpty) return;
-    await launchUrl(Uri.https('music.youtube.com', '/search', {'q': q}), mode: LaunchMode.externalApplication);
+    await launchUrl(Uri.parse('https://open.spotify.com/search/${Uri.encodeComponent(q)}'),
+        mode: LaunchMode.externalApplication);
   }
 
   @override

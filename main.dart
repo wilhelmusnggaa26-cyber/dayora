@@ -6,7 +6,8 @@ import 'learn.dart';
 import 'notif.dart';
 import 'pages.dart';
 
-const navy = Color(0xFF1B1B5E), ungu = Color(0xFF5B45D6), teal = Color(0xFF35B596);
+const navy = Color(0xFF0F2167), ungu = Color(0xFF2A3EB1), teal = Color(0xFF1FA87A);
+const gold = Color(0xFFE8C07D);
 const orange = Color(0xFFFF8A50), lilac = Color(0xFFEFEDFD), mint = Color(0xFFE2F5F2);
 const grad = LinearGradient(colors: [navy, ungu], begin: Alignment.topLeft, end: Alignment.bottomRight);
 
@@ -36,17 +37,37 @@ Widget ring(double v, {double size = 92, Color color = teal}) => SizedBox(
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: size / 5, color: navy))),
     ]));
 
-Widget header(BuildContext c, String title, [String? sub, String emoji = '']) => Container(
-    padding: EdgeInsets.fromLTRB(20, MediaQuery.of(c).padding.top + 20, 20, 24),
-    decoration: const BoxDecoration(
-        gradient: grad, borderRadius: BorderRadius.vertical(bottom: Radius.circular(28))),
-    child: Row(children: [
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
-        if (sub != null) Text(sub, style: const TextStyle(color: Colors.white70)),
-      ])),
-      Text(emoji, style: const TextStyle(fontSize: 48)),
-    ]));
+class Swoosh extends CustomPainter {
+  @override
+  void paint(Canvas c, Size s) {
+    Path wave(double y) => Path()
+      ..moveTo(0, s.height)
+      ..cubicTo(s.width * .4, s.height * .75, s.width * .7, s.height * y, s.width, s.height * (y - .25))
+      ..lineTo(s.width, s.height)
+      ..close();
+    c.drawPath(wave(.8), Paint()..color = gold);
+    c.drawPath(wave(.9), Paint()..color = const Color(0x55FFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(Swoosh old) => false;
+}
+
+Widget header(BuildContext c, String title, [String? sub, String emoji = '']) => ClipRRect(
+    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+    child: DecoratedBox(
+        decoration: const BoxDecoration(gradient: grad),
+        child: CustomPaint(
+            painter: Swoosh(),
+            child: Padding(
+                padding: EdgeInsets.fromLTRB(24, MediaQuery.of(c).padding.top + 28, 24, 44),
+                child: Row(children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
+                    if (sub != null) Text(sub, style: const TextStyle(color: Colors.white70)),
+                  ])),
+                  Text(emoji, style: const TextStyle(fontSize: 60)),
+                ])))));
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -118,14 +139,13 @@ class _ShellState extends State<Shell> {
       ));
 
   Widget stat(int n, String label, Color color) => Expanded(
-      child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
+      child: panel(Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: color, width: 4))),
           child: Column(children: [
-            Text('$n', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white)),
-            Text(label, style: const TextStyle(color: Colors.white)),
-          ])));
+            Text('$n', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: navy)),
+            Text(label, style: const TextStyle(fontSize: 12, color: navy)),
+          ]))));
 
   Widget home() {
     final now = DateTime.now();
@@ -139,7 +159,7 @@ class _ShellState extends State<Shell> {
           title: Text(fmt(now), style: const TextStyle(fontWeight: FontWeight.w700)),
           trailing: const Icon(Icons.calendar_month, color: ungu))),
       Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 0),
           child: Row(children: [
             stat(events.where((i) => DateUtils.isSameDay(i.at, now)).length, 'Agenda', ungu),
             stat(active.length, 'Tugas Aktif', orange),
