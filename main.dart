@@ -7,6 +7,7 @@ import 'form.dart';
 import 'learn.dart';
 import 'notif.dart';
 import 'pages.dart';
+import 'semester.dart';
 
 const navy = Color(0xFF0F2167), ungu = Color(0xFF2A3EB1), teal = Color(0xFF1FA87A);
 bool dark = false;
@@ -209,6 +210,12 @@ class _ShellState extends State<Shell> {
             stat(active.length, 'Tugas Aktif', orange),
             stat(active.where((i) => !i.late && i.at.difference(now).inDays < 3).length, 'Deadline', teal),
           ])),
+      panel(ListTile(
+          leading: const Text('🎓', style: TextStyle(fontSize: 32)),
+          title: Text('Kuliah & Action Plan', style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
+          subtitle: const Text('Tugas per semester dan rencana ke depan'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SemesterPage())))),
       head('Kegiatan Berikutnya'),
       if (next.isEmpty)
         panel(ListTile(
