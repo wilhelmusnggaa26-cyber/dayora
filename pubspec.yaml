@@ -18,3 +18,12 @@ dependencies:
   url_launcher: ^6.3.0
 flutter:
   uses-material-design: true
+  assets:
+    - hero.png
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: Outfit.ttf
+    - family: Figtree
+      fonts:
+        - asset: Figtree.ttf
