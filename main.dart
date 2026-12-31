@@ -11,6 +11,22 @@ import 'pages.dart';
 import 'semester.dart';
 
 const navy = Color(0xFF062A78), ungu = Color(0xFF0B55D9), teal = Color(0xFF12A86B);
+bool dark = false;
+Color get ink => dark ? const Color(0xFFE6E8FF) : navy;
+Color shade(Color c) => !dark
+    ? c
+    : c == Colors.white
+        ? const Color(0xFF1C2240)
+        : c == const Color(0xFFF6F5FE)
+            ? const Color(0xFF0E1228)
+            : c == lilac
+                ? const Color(0xFF2B3158)
+                : c == mint
+                    ? const Color(0xFF1D4A3E)
+                    : c == const Color(0xFFFFE0E0)
+                        ? const Color(0xFF5A2A30)
+                        : c;
+const gold = Color(0xFFE8C07D);
 const orange = Color(0xFFFF8A50), lilac = Color(0xFFEFEDFD), mint = Color(0xFFE2F5F2);
 const grad = LinearGradient(
     colors: [Color(0xFF041C55), navy, Color(0xFF0B55D9)],
